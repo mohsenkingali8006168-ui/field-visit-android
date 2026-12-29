@@ -31,10 +31,15 @@ jobs:
 
       - name: Build APK
         run: |
-          pureapk pack-kivy . -o field-visit-v1.1.apk --release
+          pureapk pack-kivy . -o field-visit-v1.2.apk \
+            --min-sdk 26 \
+            --target-sdk 30 \
+            --version-code 3 \
+            --version-name 1.2 \
+            --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: field-visit-apk-v1.1
-          path: field-visit-v1.1.apk
+          name: field-visit-apk-v1.2
+          path: field-visit-v1.2.apk
