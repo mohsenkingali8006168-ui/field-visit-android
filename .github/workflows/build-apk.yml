@@ -44,18 +44,20 @@ jobs:
 
       - name: Connect Android SDK to Buildozer
         run: |
-          mkdir -p "$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
           ln -sfn "$ANDROID_HOME" "$HOME/.buildozer/android/platform/android-sdk"
+
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+                  "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+
+          chmod +x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
 
-          # ساخت مسیر قدیمی tools/bin که Buildozer انتظار دارد
-          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
-          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-                  "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
-
           ls -la "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+          "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" --version
 
       - name: Build APK
         run: |
