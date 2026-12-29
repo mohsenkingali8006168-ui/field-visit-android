@@ -54,8 +54,11 @@ jobs:
           echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
 
-          ls -la "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
-          "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" --version
+          yes | "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" \
+            --sdk_root="$HOME/.buildozer/android/platform/android-sdk" \
+            "build-tools;37.0.0"
+
+          ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools/37.0.0/aidl"
 
       - name: Build APK
         run: |
