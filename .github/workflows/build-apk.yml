@@ -44,6 +44,8 @@ jobs:
 
       - name: Connect Android SDK to Buildozer
         run: |
+          set +o pipefail
+
           mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
           ln -sfn "$ANDROID_HOME" "$HOME/.buildozer/android/platform/android-sdk"
 
@@ -54,13 +56,23 @@ jobs:
           echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
 
-          # نصب دستی build-tools پایدار، دور زدن باگ نسخه پیش‌نمایش Buildozer
-          yes | "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" \
+          # استفاده از here-doc برای تأیید مجوزها، جایگزینی yes |
+          "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" \
             --sdk_root="$HOME/.buildozer/android/platform/android-sdk" \
-            "build-tools;37.0.0" || true
+            "build-tools;37.0.0" <<EOF
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          EOF
 
-          # تأیید اینکه aidl واقعاً نصب شده است
-          ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools/37.0.0/aidl"
+          # بررسی واقعی اینکه aidl نصب شده است
+          test -f "$HOME/.buildozer/android/platform/android-sdk/build-tools/37.0.0/aidl"
+          echo "aidl found: OK"
 
       - name: Build APK
         run: |
