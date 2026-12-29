@@ -48,6 +48,14 @@ jobs:
           echo "ANDROIDSDK=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
           echo "$ANDROID_SDK_ROOT/build-tools/34.0.0" >> $GITHUB_PATH
 
+      - name: Check Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls -la "$ANDROID_HOME/build-tools"
+          ls -la "$ANDROID_SDK_ROOT/build-tools"
+          find /home/runner/.buildozer -name aidl
+
       - name: Build APK
         run: |
           buildozer android debug
