@@ -56,11 +56,10 @@ jobs:
           echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
 
-          # نکته کلیدی: اضافه کردن --channel=3 برای دریافت build-tools;37.0.0 از کانال canary
+          # نصب build-tools;34.0.0 پایدار (در کانال stable موجود است)
           "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" \
             --sdk_root="$HOME/.buildozer/android/platform/android-sdk" \
-            --channel=3 \
-            "build-tools;37.0.0" <<EOF
+            "build-tools;34.0.0" <<EOF
           y
           y
           y
@@ -72,7 +71,7 @@ jobs:
           EOF
 
           # تأیید نصب
-          test -f "$HOME/.buildozer/android/platform/android-sdk/build-tools/37.0.0/aidl"
+          test -f "$HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0/aidl"
           echo "aidl found: OK"
 
       - name: Build APK
