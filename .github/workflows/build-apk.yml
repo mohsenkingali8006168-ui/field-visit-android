@@ -31,8 +31,14 @@ jobs:
           python3 -m pip install --user buildozer cython==0.29.36
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-33 build-tools;34.0.0'
+
       - name: Build APK
         run: |
+          rm -rf ~/.buildozer/android/platform/android-sdk
           buildozer android debug
         env:
           APP_ANDROID_ACCEPT_SDK_LICENSE: "1"
