@@ -14,74 +14,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          distribution: temurin
-          java-version: '17'
+          python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Install pureapk
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip \
-            python3-pip python3-venv \
-            autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev \
-            libncursesw5-dev libtinfo5 \
-            cmake libffi-dev libssl-dev
+          pip install pureapk
 
-      - name: Install Buildozer
+      - name: Install dependencies (if requirements.txt exists)
         run: |
-          python3 -m pip install --user --upgrade pip setuptools wheel
-          python3 -m pip install --user buildozer cython==0.29.36
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-33 build-tools;34.0.0'
-
-      - name: Connect Android SDK to Buildozer
-        run: |
-          set +o pipefail
-
-          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/tools/bin"
-          ln -sfn "$ANDROID_HOME" "$HOME/.buildozer/android/platform/android-sdk"
-
-          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-                  "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
-
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
-          echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
-          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
-
-          # نصب build-tools;34.0.0 پایدار (در کانال stable موجود است)
-          "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" \
-            --sdk_root="$HOME/.buildozer/android/platform/android-sdk" \
-            "build-tools;34.0.0" <<EOF
-          y
-          y
-          y
-          y
-          y
-          y
-          y
-          y
-          EOF
-
-          # تأیید نصب
-          test -f "$HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0/aidl"
-          echo "aidl found: OK"
+          if [ -f requirements.txt ]; then
+            pureapk install-deps . -r requirements.txt
+          fi
 
       - name: Build APK
         run: |
-          buildozer android debug
-        env:
-          APP_ANDROID_ACCEPT_SDK_LICENSE: "1"
+          pureapk pack-kivy . -o field-visit.apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: field-visit-apk
-          path: bin/*.apk
+          path: field-visit.apk
