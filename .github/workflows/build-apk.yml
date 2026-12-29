@@ -56,9 +56,10 @@ jobs:
           echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
 
-          # استفاده از here-doc برای تأیید مجوزها، جایگزینی yes |
+          # نکته کلیدی: اضافه کردن --channel=3 برای دریافت build-tools;37.0.0 از کانال canary
           "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" \
             --sdk_root="$HOME/.buildozer/android/platform/android-sdk" \
+            --channel=3 \
             "build-tools;37.0.0" <<EOF
           y
           y
@@ -70,7 +71,7 @@ jobs:
           y
           EOF
 
-          # بررسی واقعی اینکه aidl نصب شده است
+          # تأیید نصب
           test -f "$HOME/.buildozer/android/platform/android-sdk/build-tools/37.0.0/aidl"
           echo "aidl found: OK"
 
