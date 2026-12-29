@@ -54,12 +54,13 @@ jobs:
           echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
 
-          # نکته کلیدی: || true باعث می‌شود حتی اگر sdkmanager کد خروج غیرصفر برگرداند، مرحله متوقف نشود
+          # نصب دستی build-tools پایدار، دور زدن باگ نسخه پیش‌نمایش Buildozer
           yes | "$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager" \
             --sdk_root="$HOME/.buildozer/android/platform/android-sdk" \
             "build-tools;37.0.0" || true
 
-          ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools/37.0.0/aidl" || true
+          # تأیید اینکه aidl واقعاً نصب شده است
+          ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools/37.0.0/aidl"
 
       - name: Build APK
         run: |
