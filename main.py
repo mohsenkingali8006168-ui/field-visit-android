@@ -15,7 +15,7 @@ from kivy.uix.popup import Popup
 from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.image import Image
 from kivy.core.window import Window
-from kivy.graphics import Color, Rectangle
+from kivy.utils import platform
 
 Window.softinput_mode = "below_target"
 
@@ -203,9 +203,23 @@ def to_jalali(dt=None):
     return f"{jy}/{jm:02d}/{jd:02d}"
 
 
-def database_path(base_dir=None):
-    """Return a writable app-private database path on Android and desktop."""
-    base = base_dir or os.path.join(os.path.expanduser("~"), ".fieldvisitapp")
+def request_location_permission(callback):
+    """درخواست مجوز موقعیت در Android؛ در پلتفرم‌های دیگر مستقیم callback را صدا می‌زند."""
+    if platform == "android":
+        try:
+            from android.permissions import request_permissions, Permission
+            request_permissions(
+                [Permission.ACCESS_FINE_LOCATION, Permission.ACCESS_COARSE_LOCATION],
+                callback=callback
+            )
+        except Exception:
+            callback([], [False])
+    else:
+        callback([], [True])
+
+
+def database_path():
+    base = os.path.join(os.path.expanduser("~"), ".fieldvisitapp")
     os.makedirs(base, exist_ok=True)
     return os.path.join(base, "visits.db")
 
@@ -248,11 +262,9 @@ class VisitForm(BoxLayout):
         super().__init__(orientation="vertical", spacing=6, padding=8, **kwargs)
         self.category = category
         self.on_save = on_save
-        self.fields = []
-        self._field_key_counts = {}
+        self.fields = {}
         self.locations = {key: None for key in LOCATION_KEYS}
         self.photo_paths = {"عکس اول": "", "عکس دوم": ""}
-        self.photo_status = {}
 
         top = BoxLayout(size_hint_y=None, height=48, spacing=6)
         back_btn = Button(text="بازگشت", size_hint_x=0.3)
@@ -309,7 +321,6 @@ class VisitForm(BoxLayout):
             btn = Button(text=f"انتخاب {photo_key}", size_hint_x=0.4)
             btn.bind(on_release=lambda *a, k=photo_key: self.select_photo(k))
             status = Label(text="انتخاب نشده", size_hint_x=0.6)
-            self.photo_status[photo_key] = status
             row.add_widget(btn)
             row.add_widget(status)
             body.add_widget(row)
@@ -354,128 +365,76 @@ class VisitForm(BoxLayout):
             widget = TextInput(text=str(default), multiline=False,
                                size_hint_y=None, height=40,
                                halign="right")
-        count = self._field_key_counts.get(label, 0) + 1
-        self._field_key_counts[label] = count
-        storage_key = label if count == 1 else f"{label} ({count})"
-        self.fields.append((storage_key, widget, kind))
+        self.fields[label] = (widget, kind)
         layout.add_widget(widget)
 
     def select_photo(self, photo_key):
-        """Open the platform file picker and copy the chosen image privately."""
-        def save_selection(selection):
-            if not selection:
-                return
-            source = selection[0]
-            try:
-                import shutil
-                app = App.get_running_app()
-                photos_dir = os.path.join(app.user_data_dir, "photos")
-                os.makedirs(photos_dir, exist_ok=True)
-                source_text = str(source)
-                ext = os.path.splitext(source_text.split("?")[0])[1].lower() or ".jpg"
-                suffix = "1" if photo_key == "عکس اول" else "2"
-                filename = f"visit_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}_{suffix}{ext}"
-                destination = os.path.join(photos_dir, filename)
-                if source_text.startswith("content://"):
-                    # Android's system picker may return a content URI. Read it
-                    # through ContentResolver and persist a private app copy.
-                    from jnius import autoclass
-                    Uri = autoclass("android.net.Uri")
-                    PythonActivity = autoclass("org.kivy.android.PythonActivity")
-                    stream = PythonActivity.mActivity.getContentResolver().openInputStream(
-                        Uri.parse(source_text))
-                    if stream is None:
-                        raise ValueError("امکان خواندن تصویر انتخاب‌شده وجود ندارد.")
-                    try:
-                        with open(destination, "wb") as output:
-                            while True:
-                                byte_value = stream.read()
-                                if byte_value == -1:
-                                    break
-                                output.write(bytes((byte_value,)))
-                    finally:
-                        stream.close()
-                elif os.path.isfile(source_text):
-                    shutil.copy2(source_text, destination)
-                else:
-                    raise ValueError("فایل تصویر انتخاب‌شده قابل خواندن نیست.")
-                self.photo_paths[photo_key] = destination
-                self.photo_status[photo_key].text = "عکس ذخیره شد"
-            except Exception as exc:
-                self.photo_status[photo_key].text = "خطا در ذخیره عکس"
-                self.show_message("خطای انتخاب تصویر", str(exc))
+        content = BoxLayout(orientation="vertical")
+        chooser = FileChooserListView(filters=["*.png", "*.jpg", "*.jpeg"])
+        content.add_widget(chooser)
+        btn_row = BoxLayout(size_hint_y=None, height=44)
+        ok = Button(text="انتخاب")
+        cancel = Button(text="لغو")
+        btn_row.add_widget(ok)
+        btn_row.add_widget(cancel)
+        content.add_widget(btn_row)
+        popup = Popup(title=f"انتخاب {photo_key}", content=content,
+                      size_hint=(0.95, 0.95))
 
-        try:
-            from plyer import filechooser
-            self.photo_status[photo_key].text = "در حال باز کردن انتخاب‌گر..."
-            filechooser.open_file(on_selection=save_selection,
-                                  filters=["*.png", "*.jpg", "*.jpeg", "*.webp"])
-        except Exception:
-            # Desktop fallback when the platform file chooser is unavailable.
-            content = BoxLayout(orientation="vertical", spacing=6, padding=6)
-            chooser = FileChooserListView(filters=["*.png", "*.jpg", "*.jpeg", "*.webp"])
-            content.add_widget(chooser)
-            actions = BoxLayout(size_hint_y=None, height=48, spacing=6)
-            ok, cancel = Button(text="انتخاب"), Button(text="لغو")
-            actions.add_widget(ok)
-            actions.add_widget(cancel)
-            content.add_widget(actions)
-            popup = Popup(title=f"انتخاب {photo_key}", content=content,
-                          size_hint=(0.96, 0.96))
-            ok.bind(on_release=lambda *_: (save_selection(chooser.selection), popup.dismiss()))
-            cancel.bind(on_release=lambda *_: popup.dismiss())
-            popup.open()
+        def on_ok(*a):
+            if chooser.selection:
+                self.photo_paths[photo_key] = chooser.selection[0]
+            popup.dismiss()
 
-    def show_message(self, title, message):
-        Popup(title=title, content=Label(text=str(message)),
-              size_hint=(0.9, 0.4)).open()
+        ok.bind(on_release=on_ok)
+        cancel.bind(on_release=lambda *a: popup.dismiss())
+        popup.open()
 
     def capture_gps(self, name, status_label):
-        try:
-            if hasattr(__import__('sys'), 'getandroidapilevel'):
-                from android.permissions import Permission, check_permission, request_permissions
-                needed = [Permission.ACCESS_FINE_LOCATION, Permission.ACCESS_COARSE_LOCATION]
-                missing = [perm for perm in needed if not check_permission(perm)]
-                if missing:
-                    status_label.text = "در انتظار مجوز مکان..."
-                    def permission_result(permissions, grants):
-                        if not all(grants):
-                            status_label.text = "مجوز GPS داده نشد"
-                            return
-                        self._start_gps(name, status_label)
-                    request_permissions(missing, permission_result)
-                    return
-            self._start_gps(name, status_label)
-        except Exception as exc:
-            status_label.text = "GPS در دسترس نیست"
-            self.show_message("خطای GPS", str(exc))
+        status_label.text = "در حال درخواست مجوز..."
 
-    def _start_gps(self, name, status_label):
-        from plyer import gps
-        status_label.text = "در حال دریافت GPS..."
-        def on_location(**kwargs):
-            lat, lon = kwargs.get("lat"), kwargs.get("lon")
-            if lat is None or lon is None:
-                status_label.text = "موقعیت دریافت نشد"
+        def after_permission(permissions, grant_results):
+            if not all(grant_results):
+                status_label.text = "مجوز موقعیت رد شد"
                 return
-            self.locations[name] = {
-                "latitude": float(lat), "longitude": float(lon),
-                "altitude": kwargs.get("altitude"),
-                "accuracy_m": kwargs.get("accuracy")}
-            status_label.text = "ثبت شد"
+            status_label.text = "در حال دریافت GPS..."
             try:
-                gps.stop()
-            except Exception:
-                pass
-        gps.configure(on_location=on_location)
-        gps.start(minTime=1000, minDistance=1)
+                from plyer import gps
+
+                def on_location(**kwargs):
+                    lat, lon = kwargs.get("lat"), kwargs.get("lon")
+                    if lat is None or lon is None:
+                        status_label.text = "موقعیت دریافت نشد"
+                        return
+                    loc = {
+                        "latitude": float(lat),
+                        "longitude": float(lon),
+                        "altitude": kwargs.get("altitude"),
+                        "accuracy_m": kwargs.get("accuracy")
+                    }
+                    self.locations[name] = loc
+                    status_label.text = "ثبت شد"
+                    try:
+                        gps.stop()
+                    except Exception:
+                        pass
+
+                gps.configure(on_location=on_location)
+                gps.start(minTime=1000, minDistance=1)
+            except Exception as exc:
+                status_label.text = f"GPS در دسترس نیست: {exc}"
+
+        request_location_permission(after_permission)
 
     def collect_and_save(self):
         data = {}
-        for key, widget, kind in self.fields:
-            value = widget.text.strip()
-            if kind == "choice" and value == "انتخاب کنید":
-                value = ""
+        for key, (widget, kind) in self.fields.items():
+            if kind == "choice":
+                value = widget.text.strip()
+                if value == "انتخاب کنید":
+                    value = ""
+            else:
+                value = widget.text.strip()
             data[key] = value
         data["مسیر عکس اول"] = self.photo_paths["عکس اول"]
         data["مسیر عکس دوم"] = self.photo_paths["عکس دوم"]
@@ -506,8 +465,6 @@ class MainScreen(BoxLayout):
 
 class FieldVisitApp(App):
     def build(self):
-        global DB_PATH
-        DB_PATH = database_path(self.user_data_dir)
         init_db()
         self.root_layout = BoxLayout(orientation="vertical")
         self.show_home()
@@ -565,57 +522,16 @@ class FieldVisitApp(App):
                 name = data.get("نام واحد") or "بدون نام"
             except Exception:
                 name = "بدون نام"
-            row = BoxLayout(size_hint_y=None, height=54, spacing=4)
+            row = BoxLayout(size_hint_y=None, height=44, spacing=4)
             lbl = Label(text=f"#{vid} | {cat} | {date} | {name}",
                         halign="right", valign="middle")
-            lbl.bind(size=lbl.setter("text_size", lambda *a, w=lbl: (w.width, None)))
-            delete_btn = Button(text="حذف", size_hint_x=None, width=68,
-                                background_color=(0.75, 0.18, 0.18, 1))
-            delete_btn.bind(on_release=lambda *_args, record_id=vid:
-                            self.confirm_delete_visit(record_id))
+            lbl.bind(size=lbl.setter("text_size", lambda *a: (lbl.width, None)))
             row.add_widget(lbl)
-            row.add_widget(delete_btn)
             list_box.add_widget(row)
         scroll.add_widget(list_box)
         box.add_widget(scroll)
         self.root_layout.add_widget(box)
 
-    def confirm_delete_visit(self, visit_id):
-        content = BoxLayout(orientation="vertical", spacing=10, padding=10)
-        content.add_widget(Label(text=f"آیا از حذف بازدید شماره {visit_id} مطمئن هستید؟"))
-        actions = BoxLayout(size_hint_y=None, height=48, spacing=8)
-        yes = Button(text="حذف", background_color=(0.75, 0.18, 0.18, 1))
-        no = Button(text="انصراف")
-        actions.add_widget(yes)
-        actions.add_widget(no)
-        content.add_widget(actions)
-        popup = Popup(title="تأیید حذف", content=content, size_hint=(0.85, 0.32))
-        yes.bind(on_release=lambda *_: (self.delete_visit(visit_id), popup.dismiss()))
-        no.bind(on_release=lambda *_: popup.dismiss())
-        popup.open()
-
-    def delete_visit(self, visit_id):
-        try:
-            with sqlite3.connect(DB_PATH) as con:
-                con.execute("DELETE FROM visits WHERE id = ?", (visit_id,))
-            self.show_records()
-        except Exception as exc:
-            Popup(title="خطا در حذف", content=Label(text=str(exc)),
-                  size_hint=(0.9, 0.35)).open()
-
-
 
 if __name__ == "__main__":
-    try:
-        FieldVisitApp().run()
-    except Exception:
-        import traceback
-        try:
-            log_dir = os.path.join(os.path.expanduser("~"), ".fieldvisitapp")
-            os.makedirs(log_dir, exist_ok=True)
-            with open(os.path.join(log_dir, "startup_error.log"), "a", encoding="utf-8") as log:
-                log.write("\n--- "+datetime.now().isoformat()+" ---\n")
-                log.write(traceback.format_exc())
-        except Exception:
-            pass
-        raise
+    FieldVisitApp().run()
