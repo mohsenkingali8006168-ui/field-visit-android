@@ -33,6 +33,27 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer==1.6.0 cython==0.29.36 virtualenv
 
+      - name: Patch buildozer to use build-tools 37.0.0
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          import buildozer.targets.android as mod
+          p = Path(mod.__file__)
+          s = p.read_text()
+          old = "build_tools_versions.append(parse(version))"
+          new = (
+              "if not version.startswith('38.'):\n"
+              "                    build_tools_versions.append(parse(version))"
+          )
+          if old not in s:
+              raise RuntimeError("Patch anchor not found in android.py")
+          s = s.replace(old, new, 1)
+          p.write_text(s)
+          if "if not version.startswith('38.'):" not in p.read_text():
+              raise RuntimeError("Patch verification failed")
+          print("Patched android.py successfully")
+          EOF
+
       - name: Setup Android SDK
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
