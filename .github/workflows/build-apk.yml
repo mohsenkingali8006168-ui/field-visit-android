@@ -45,7 +45,12 @@ jobs:
           mv latest cmdline-tools/latest
           yes | cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" --licenses
           yes | cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;37.0.0" "platform-tools" "platforms;android-33"
-          ln -s "$SDK/cmdline-tools/latest" "$SDK/tools"
+          ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools"
+
+      - name: Preinstall stable build-tools
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0"
 
       - name: Build APK
         run: |
