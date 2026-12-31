@@ -74,23 +74,6 @@ jobs:
           rm -rf ~/.buildozer/android/platform/build
           rm -rf ~/.buildozer/android/platform/python-for-android
 
-      - name: Patch Kivy weakproxy (long -> int)
-        run: |
-          python - <<'EOF'
-          from pathlib import Path
-          import subprocess, sys
-          # پیدا کردن مسیر Kivy داخل cache بیلد
-          candidates = list(Path(".").rglob("weakproxy.pyx"))
-          for p in candidates:
-              s = p.read_text()
-              if "long" in s:
-                  s = s.replace("long", "int")
-                  p.write_text(s)
-                  print("Patched:", p)
-          if not candidates:
-              print("weakproxy.pyx not found (will be downloaded during build)")
-          EOF
-
       - name: Build APK
         run: |
           yes | buildozer android debug
