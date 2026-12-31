@@ -33,25 +33,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer==1.6.0 cython==0.29.36 virtualenv
 
-      - name: Patch buildozer build_tools_version
+      - name: Setup Android SDK
         run: |
-          python - <<'EOF'
-          from pathlib import Path
-          import buildozer.targets.android as mod
-          p = Path(mod.__file__)
-          s = p.read_text()
-          # جایگزینی تابع _get_latest_build_tools_version
-          import re
-          s = re.sub(
-              r"def _get_latest_build_tools_version\(self\):.*?return .*?\n",
-              "def _get_latest_build_tools_version(self):\n        return '37.0.0'\n",
-              s, flags=re.S
-          )
-          if "return '37.0.0'" not in s:
-              raise RuntimeError("Buildozer patch was not applied!")
-          p.write_text(s)
-          print("Patched:", p)
-          EOF
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          cd "$SDK"
+          curl -LO https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
+          unzip -q commandlinetools-linux-9477386_latest.zip
+          mv cmdline-tools latest
+          mkdir -p cmdline-tools
+          mv latest cmdline-tools/latest
+          yes | cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" --licenses
+          yes | cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;37.0.0" "platform-tools" "platforms;android-33"
+          ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools"
 
       - name: Build APK
         run: |
