@@ -13,7 +13,6 @@ from kivy.uix.button import Button
 from kivy.uix.spinner import Spinner
 from kivy.uix.popup import Popup
 from kivy.uix.filechooser import FileChooserListView
-from kivy.uix.image import Image
 from kivy.core.window import Window
 from kivy.utils import platform
 
@@ -77,22 +76,19 @@ LOCATION_KEYS = [
 CATEGORY_FIELDS = {
     "صنعت": {
         "مشخصات اختصاصی صنعت": [
-            "نوع صنعت (فلزی/غیرفلزی/غذایی/شیمیایی-دارو/سلولزی/برق/نساجی/چرم/سایر)",
-            "رده واحد آلاینده (1، 2 یا 3)", "تعداد شیفت کاری",
-            "تعداد پرسنل (نفر)", "مواد اولیه",
-            "نام محصولات", "تولید ماهانه و واحد",
-            "مواد/پارامترهای حساس", "نزدیکترین شهر و فاصله (متر)",
-            "نزدیکترین روستا و فاصله (متر)", "پست الکترونیک",
-            "دورنمای واحد"
+            "نوع صنعت", "رده واحد آلاینده", "تعداد شیفت کاری",
+            "تعداد پرسنل (نفر)", "مواد اولیه", "نام محصولات",
+            "تولید ماهانه و واحد", "مواد/پارامترهای حساس",
+            "نزدیکترین شهر و فاصله (متر)", "نزدیکترین روستا و فاصله (متر)",
+            "پست الکترونیک", "دورنمای واحد"
         ],
         "مدیریت پسماند صنعتی": [
-            "نوع پسماند صنعتی (عادی/صنعتی/ویژه/سایر)",
-            "منابع تولید پسماند", "ترکیب و حالت فیزیکی پسماند (جامد/نیمه‌جامد/مایع/گاز)",
+            "نوع پسماند صنعتی", "منابع تولید پسماند",
+            "ترکیب و حالت فیزیکی پسماند",
             "مقدار تولید هر نوع پسماند (کیلوگرم در روز)",
-            "بازیافت/فرآوری (خشک‌کردن/سوزاندن/بی‌خطرسازی/سایر)",
-            "موقعیت واحد بازیافت/فرآوری", "روش دفع (روباز/دفن بهداشتی/ایزوله‌سازی/چاه تزریق/سایر)",
-            "موقعیت محل دفع", "استفاده مجدد/انتقال/فروش",
-            "توضیحات پسماند"
+            "بازیافت/فرآوری", "موقعیت واحد بازیافت/فرآوری",
+            "روش دفع", "موقعیت محل دفع",
+            "استفاده مجدد/انتقال/فروش", "توضیحات پسماند"
         ],
         "آزمایش‌های پسماند": [
             "تاریخ نمونه‌برداری پسماند", "آزمایشگاه معتمد پسماند",
@@ -101,26 +97,22 @@ CATEGORY_FIELDS = {
     },
     "معدن": {
         "مشخصات اختصاصی معدن": [
-            "زیرگروه نوع معدن (فلزی/غیرفلزی/مصالح ساختمانی/سنگ تزئینی/سایر)",
-            "نام ماده معدنی ۱", "نام ماده معدنی ۲", "نام ماده معدنی ۳",
-            "روش استخراج (روباز/زیرزمینی/توضیحات)",
-            "رده واحد آلاینده (1، 2 یا 3)", "تعداد شیفت کاری",
-            "تعداد پرسنل (نفر)", "حجم ذخایر قطعی (تن)",
-            "حجم ذخایر احتمالی (تن)", "استخراج سالانه اسمی (تن)",
-            "استخراج سالانه واقعی (تن)",
-            "نوع منبع تأمین آب معدن (چاه/چشمه/قنات/رودخانه/آب‌بند/سد/شبکه روستا/شبکه شهر/سایر)",
-            "نام منبع آب معدن", "دبی منبع (لیتر بر ثانیه)",
-            "کلاسه منبع/اشتراک شبکه شرب", "وضعیت کنتور هوشمند چاه",
-            "مختصات منبع آب معدن"
+            "زیرگروه نوع معدن", "نام ماده معدنی ۱", "نام ماده معدنی ۲",
+            "نام ماده معدنی ۳", "روش استخراج", "رده واحد آلاینده",
+            "تعداد شیفت کاری", "تعداد پرسنل (نفر)",
+            "حجم ذخایر قطعی (تن)", "حجم ذخایر احتمالی (تن)",
+            "استخراج سالانه اسمی (تن)", "استخراج سالانه واقعی (تن)",
+            "نوع منبع تأمین آب معدن", "نام منبع آب معدن",
+            "دبی منبع (لیتر بر ثانیه)", "کلاسه منبع/اشتراک شبکه شرب",
+            "وضعیت کنتور هوشمند چاه", "مختصات منبع آب معدن"
         ],
         "مدیریت پسماند معدنی": [
-            "نوع پسماند معدنی (عادی/معدنی/سایر)",
-            "منابع تولید پسماند معدنی", "حالت فیزیکی پسماند",
+            "نوع پسماند معدنی", "منابع تولید پسماند معدنی",
+            "حالت فیزیکی پسماند",
             "مقدار تولید پسماند (کیلوگرم در روز)",
-            "روش بازیافت/فرآوری (خشک‌کردن/سوزاندن/بی‌خطرسازی/سایر)",
-            "موقعیت واحد بازیافت/فرآوری", "روش دفع (رهاسازی/روباز/دفن بهداشتی/ایزوله‌سازی/سایر)",
-            "موقعیت محل دفع", "انتقال/فروش/استفاده مجدد",
-            "توضیحات پسماند"
+            "روش بازیافت/فرآوری", "موقعیت واحد بازیافت/فرآوری",
+            "روش دفع", "موقعیت محل دفع",
+            "انتقال/فروش/استفاده مجدد", "توضیحات پسماند"
         ],
         "آزمایش‌های پسماند": [
             "تاریخ نمونه‌برداری پسماند", "آزمایشگاه معتمد پسماند",
@@ -129,48 +121,45 @@ CATEGORY_FIELDS = {
     },
     "دام و طیور": {
         "مشخصات اختصاصی دام و طیور": [
-            "نوع واحد (صنعتی/سنتی)", "تعداد دام سنگین - گاو شیری",
+            "نوع واحد", "تعداد دام سنگین - گاو شیری",
             "تعداد دام سنگین - گاو گوشتی", "تعداد گاومیش",
             "تعداد شتر", "تعداد گوسفند داشتی", "تعداد گوسفند پرواری",
             "تعداد بز داشتی", "تعداد بز پرواری", "تعداد سایر دام‌ها",
             "تعداد جوجه‌کشی", "تعداد مرغ مادر", "تعداد مرغ گوشتی",
-            "تعداد مرغ تخم‌گذار", "تعداد پولت تخم‌گذار", "تعداد شترمرغ",
-            "تعداد بوقلمون", "تعداد بلدرچین", "تعداد کبک",
-            "تعداد سایر طیور", "وضعیت فعالیت (فعال/غیرفعال/فصلی/دائمی)",
-            "وضعیت مجوز (معتبر/منقضی/فاقد پروانه)",
-            "ظرفیت تولید شیر (تن در سال)", "ظرفیت تولید گوشت (تن در سال)",
-            "ظرفیت تولید تخم‌مرغ (تن در سال)", "تعداد پرسنل (نفر)",
-            "تعداد دوش", "تعداد سرویس بهداشتی", "سایر مشخصات واحد"
+            "تعداد مرغ تخم‌گذار", "تعداد پولت تخم‌گذار",
+            "تعداد شترمرغ", "تعداد بوقلمون", "تعداد بلدرچین",
+            "تعداد کبک", "تعداد سایر طیور", "وضعیت فعالیت",
+            "وضعیت مجوز", "ظرفیت تولید شیر (تن در سال)",
+            "ظرفیت تولید گوشت (تن در سال)",
+            "ظرفیت تولید تخم‌مرغ (تن در سال)",
+            "تعداد پرسنل (نفر)", "تعداد دوش",
+            "تعداد سرویس بهداشتی", "سایر مشخصات واحد"
         ],
         "مدیریت پسماند دام و طیور": [
-            "نوع پسماند (عادی/خانگی/بقایای گیاهی/فضولات/سایر)",
-            "مقدار تولید هر نوع پسماند (کیلوگرم در روز)",
-            "فرآوری (خشک‌کردن/تولید کمپوست/سایر)",
-            "موقعیت واحد فرآوری", "دفع/ذخیره (روباز/دفن بهداشتی/انبار/سایر)",
+            "نوع پسماند", "مقدار تولید هر نوع پسماند (کیلوگرم در روز)",
+            "فرآوری", "موقعیت واحد فرآوری", "دفع/ذخیره",
             "موقعیت محل دفع/ذخیره", "استفاده مجدد کشاورزی و فضای سبز",
             "انتقال/فروش", "توضیحات پسماند"
         ]
     },
     "کشتارگاه": {
         "مشخصات اختصاصی کشتارگاه": [
-            "نوع واحد (صنعتی/نیمه‌صنعتی/سنتی)",
-            "ظرفیت کشتار گاو (راس در روز)", "ظرفیت کشتار شتر (راس در روز)",
-            "ظرفیت کشتار گوسفند (راس در روز)", "ظرفیت کشتار بز (راس در روز)",
+            "نوع واحد", "ظرفیت کشتار گاو (راس در روز)",
+            "ظرفیت کشتار شتر (راس در روز)",
+            "ظرفیت کشتار گوسفند (راس در روز)",
+            "ظرفیت کشتار بز (راس در روز)",
             "ظرفیت کشتار سایر دام‌ها (راس در روز)",
             "ظرفیت کشتار مرغ (قطعه در روز)",
             "ظرفیت کشتار شترمرغ (قطعه در روز)",
             "ظرفیت کشتار بوقلمون (قطعه در روز)",
             "ظرفیت کشتار سایر طیور (قطعه در روز)",
-            "وضعیت فعالیت (فعال/غیرفعال/فصلی/دائمی)",
-            "ظرفیت تولید گوشت (کیلوگرم در روز)",
+            "وضعیت فعالیت", "ظرفیت تولید گوشت (کیلوگرم در روز)",
             "تعداد پرسنل ثابت", "تعداد پرسنل متغیر",
             "سایر توضیحات کشتارگاه"
         ],
         "مدیریت پسماند کشتارگاه": [
-            "نوع پسماند (عادی/خانگی/خون/استخوان/ضایعات پروتئینی/فضولات/سایر)",
-            "مقدار تولید هر نوع پسماند (کیلوگرم در روز)",
-            "فرآوری (خشک‌کردن/کمپوست/تهیه پودر/سایر)",
-            "موقعیت واحد فرآوری", "دفع/ذخیره (روباز/دفن بهداشتی/انبار/سایر)",
+            "نوع پسماند", "مقدار تولید هر نوع پسماند (کیلوگرم در روز)",
+            "فرآوری", "موقعیت واحد فرآوری", "دفع/ذخیره",
             "موقعیت محل دفع/ذخیره", "استفاده مجدد کشاورزی و فضای سبز",
             "انتقال/فروش", "توضیحات پسماند"
         ]
@@ -203,23 +192,15 @@ def to_jalali(dt=None):
     return f"{jy}/{jm:02d}/{jd:02d}"
 
 
-def request_location_permission(callback):
-    """درخواست مجوز موقعیت در Android؛ در پلتفرم‌های دیگر مستقیم callback را صدا می‌زند."""
+def database_path():
     if platform == "android":
         try:
-            from android.permissions import request_permissions, Permission
-            request_permissions(
-                [Permission.ACCESS_FINE_LOCATION, Permission.ACCESS_COARSE_LOCATION],
-                callback=callback
-            )
+            from android.storage import app_storage_path
+            base = os.path.join(app_storage_path(), "fieldvisitapp")
         except Exception:
-            callback([], [False])
+            base = os.path.join(os.path.expanduser("~"), "fieldvisitapp")
     else:
-        callback([], [True])
-
-
-def database_path():
-    base = os.path.join(os.path.expanduser("~"), ".fieldvisitapp")
+        base = os.path.join(os.path.expanduser("~"), ".fieldvisitapp")
     os.makedirs(base, exist_ok=True)
     return os.path.join(base, "visits.db")
 
@@ -257,21 +238,34 @@ def form_field_labels(category):
     return labels
 
 
+def request_location_permission(callback):
+    if platform == "android":
+        try:
+            from android.permissions import request_permissions, Permission
+            request_permissions(
+                [Permission.ACCESS_FINE_LOCATION,
+                 Permission.ACCESS_COARSE_LOCATION],
+                callback=callback
+            )
+            return
+        except Exception:
+            pass
+    callback([], [True])
+
+
 class VisitForm(BoxLayout):
     def __init__(self, category, on_save, on_back, **kwargs):
         super().__init__(orientation="vertical", spacing=6, padding=8, **kwargs)
         self.category = category
         self.on_save = on_save
         self.fields = {}
-        self.locations = {key: None for key in LOCATION_KEYS}
+        self.locations = {k: None for k in LOCATION_KEYS}
         self.photo_paths = {"عکس اول": "", "عکس دوم": ""}
 
         top = BoxLayout(size_hint_y=None, height=48, spacing=6)
         back_btn = Button(text="بازگشت", size_hint_x=0.3)
         back_btn.bind(on_release=lambda *a: on_back())
-        title = Label(text=f"فرم بازدید: {category}", font_size="16sp",
-                      halign="right", valign="middle")
-        title.bind(size=title.setter("text_size", lambda *a: (title.width, None)))
+        title = Label(text=f"فرم بازدید: {category}", font_size="16sp")
         top.add_widget(back_btn)
         top.add_widget(title)
         self.add_widget(top)
@@ -306,7 +300,7 @@ class VisitForm(BoxLayout):
         for label in WASTE_FIELDS:
             self.add_field(body, label)
 
-        self.add_section(body, "۶. نتایج آزمایش‌ها (در صورت وجود)")
+        self.add_section(body, "۶. نتایج آزمایش‌ها")
         self.add_field(body, "تعداد نمونه/آزمایش", default="۱")
         for label in LAB_FIELDS:
             self.add_field(body, label)
@@ -346,25 +340,19 @@ class VisitForm(BoxLayout):
 
     def add_section(self, layout, title):
         lbl = Label(text=title, font_size="13sp", bold=True,
-                    color=(0.1, 0.4, 0.7, 1), size_hint_y=None, height=34,
-                    halign="right", valign="middle")
-        lbl.bind(size=lbl.setter("text_size", lambda *a: (lbl.width, None)))
+                    color=(0.1, 0.4, 0.7, 1), size_hint_y=None, height=34)
         layout.add_widget(lbl)
 
     def add_field(self, layout, label, kind="text", default=""):
-        lbl = Label(text=label, size_hint_y=None, height=28,
-                    halign="right", valign="middle")
-        lbl.bind(size=lbl.setter("text_size", lambda *a: (lbl.width, None)))
+        lbl = Label(text=label, size_hint_y=None, height=28)
         layout.add_widget(lbl)
-
         if kind == "choice":
             widget = Spinner(text="انتخاب کنید",
                              values=["انتخاب کنید"] + CHOICES,
                              size_hint_y=None, height=40)
         else:
             widget = TextInput(text=str(default), multiline=False,
-                               size_hint_y=None, height=40,
-                               halign="right")
+                               size_hint_y=None, height=40)
         self.fields[label] = (widget, kind)
         layout.add_widget(widget)
 
@@ -407,8 +395,7 @@ class VisitForm(BoxLayout):
                         status_label.text = "موقعیت دریافت نشد"
                         return
                     loc = {
-                        "latitude": float(lat),
-                        "longitude": float(lon),
+                        "latitude": float(lat), "longitude": float(lon),
                         "altitude": kwargs.get("altitude"),
                         "accuracy_m": kwargs.get("accuracy")
                     }
@@ -446,21 +433,19 @@ class MainScreen(BoxLayout):
         super().__init__(orientation="vertical", spacing=8, padding=12, **kwargs)
         self.app = app
         title = Label(text="سامانه ثبت اطلاعات بازدید میدانی",
-                      font_size="18sp", bold=True, size_hint_y=None, height=60,
-                      halign="center", valign="middle")
-        title.bind(size=title.setter("text_size", lambda *a: (title.width, None)))
+                      font_size="18sp", bold=True, size_hint_y=None, height=60)
         self.add_widget(title)
-
         for cat in CATEGORY_FIELDS:
             btn = Button(text=cat, size_hint_y=None, height=52)
             btn.bind(on_release=lambda *a, c=cat: self.app.show_form(c))
             self.add_widget(btn)
-
         records = Button(text="سوابق بازدیدها", size_hint_y=None, height=48)
         records.bind(on_release=lambda *a: self.app.show_records())
         self.add_widget(records)
-
-        self.add_widget(Label())  # spacer
+        export = Button(text="خروجی Excel", size_hint_y=None, height=48)
+        export.bind(on_release=lambda *a: self.app.export_all())
+        self.add_widget(export)
+        self.add_widget(Label())
 
 
 class FieldVisitApp(App):
@@ -523,14 +508,45 @@ class FieldVisitApp(App):
             except Exception:
                 name = "بدون نام"
             row = BoxLayout(size_hint_y=None, height=44, spacing=4)
-            lbl = Label(text=f"#{vid} | {cat} | {date} | {name}",
-                        halign="right", valign="middle")
-            lbl.bind(size=lbl.setter("text_size", lambda *a: (lbl.width, None)))
+            lbl = Label(text=f"#{vid} | {cat} | {date} | {name}")
             row.add_widget(lbl)
             list_box.add_widget(row)
         scroll.add_widget(list_box)
         box.add_widget(scroll)
         self.root_layout.add_widget(box)
+
+    def export_all(self):
+        try:
+            from openpyxl import Workbook
+            outdir = os.path.join(os.path.dirname(DB_PATH), "exports")
+            os.makedirs(outdir, exist_ok=True)
+            with sqlite3.connect(DB_PATH) as con:
+                rows = con.execute(
+                    "SELECT id, category, visit_date, created_at, data_json, "
+                    "locations_json FROM visits ORDER BY id"
+                ).fetchall()
+            for cat in CATEGORY_FIELDS:
+                selected = [r for r in rows if r[1] == cat]
+                wb = Workbook()
+                ws = wb.active
+                ws.title = "بازدیدها"
+                ws.sheet_view.rightToLeft = True
+                headers = ["شناسه", "تاریخ", "زمان"] + form_field_labels(cat)
+                ws.append(headers)
+                for r in selected:
+                    data = json.loads(r[4])
+                    line = [r[0], r[2], r[3]] + [
+                        data.get(k, "") for k in form_field_labels(cat)
+                    ]
+                    ws.append(line)
+                wb.save(os.path.join(outdir, f"{cat}.xlsx"))
+            Popup(title="خروجی آماده شد",
+                  content=Label(text="فایل‌های Excel در پوشه exports ذخیره شدند."),
+                  size_hint=(0.8, 0.3)).open()
+        except Exception as exc:
+            Popup(title="خطا",
+                  content=Label(text=str(exc)),
+                  size_hint=(0.8, 0.3)).open()
 
 
 if __name__ == "__main__":
