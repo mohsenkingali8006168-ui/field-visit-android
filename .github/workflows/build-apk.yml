@@ -33,18 +33,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer==1.6.0 cython==0.29.36 virtualenv
 
-      - name: Patch buildozer to use stable build-tools
+      - name: Patch buildozer build_tools_version
         run: |
           python - <<'EOF'
           from pathlib import Path
           import buildozer.targets.android as mod
           p = Path(mod.__file__)
           s = p.read_text()
-          s = s.replace(
-              "build_tools_version = self.buildozer.config.get('app', 'android.build_tools_version') or self._get_latest_build_tools_version()",
-              "build_tools_version = '37.0.0'"
+          # جایگزینی تابع _get_latest_build_tools_version
+          import re
+          s = re.sub(
+              r"def _get_latest_build_tools_version\(self\):.*?return .*?\n",
+              "def _get_latest_build_tools_version(self):\n        return '37.0.0'\n",
+              s, flags=re.S
           )
-          if "build_tools_version = '37.0.0'" not in s:
+          if "return '37.0.0'" not in s:
               raise RuntimeError("Buildozer patch was not applied!")
           p.write_text(s)
           print("Patched:", p)
