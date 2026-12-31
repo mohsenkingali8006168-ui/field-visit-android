@@ -1,24 +1,25 @@
-      - name: Patch Buildozer 1.6.0
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import buildozer.targets.android as mod
+[app]
+title = Field Visit
+package.name = fieldvisit
+package.domain = org.fieldvisit
+source.dir = .
+source.include_exts = py,png,jpg,jpeg,kv,atlas,ttf
+version = 1.0
+requirements = python3,kivy==2.3.0,plyer,openpyxl,android
+orientation = portrait
+fullscreen = 0
 
-          p = Path(mod.__file__)
-          source = p.read_text()
+[buildozer]
+log_level = 2
+warn_on_root = 1
 
-          old = "build_tools_versions.append(parse(version))"
-          new = 'if version == "37.0.0":\n                    build_tools_versions.append(parse(version))'
-
-          if old not in source:
-              raise RuntimeError("Buildozer source changed; patch not applied")
-
-          source = source.replace(old, new, 1)
-          p.write_text(source)
-
-          check = p.read_text()
-          if 'if version == "37.0.0":' not in check:
-              raise RuntimeError("Patch verification failed")
-
-          print("Buildozer patched successfully:", p)
-          PY
+[android]
+android.api = 33
+android.minapi = 26
+android.ndk = 25b
+android.ndk_api = 26
+android.archs = arm64-v8a, armeabi-v7a
+android.accept_sdk_license = True
+android.skip_update = True
+android.permissions = ACCESS_FINE_LOCATION,ACCESS_COARSE_LOCATION,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,READ_MEDIA_IMAGES,CAMERA
+p4a.branch = stable
