@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build PySide6 Android APK
 
 on:
   workflow_dispatch:
@@ -7,24 +7,8 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install system deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git libffi-dev libssl-dev libjpeg-dev zlib1g-dev libfreetype6-dev liblcms2-dev libwebp-dev libopenjp2-7-dev libtiff5-dev libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev autoconf libtool pkg-config cmake ninja-build openjdk-17-jdk unzip zip
-      - name: Install buildozer
-        run: |
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
-      - name: Build APK
-        run: |
-          yes | buildozer android debug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: field-visit-apk
-          path: bin/*.apk
+      - name: Placeholder
+        run: echo "workflow placeholder - next step fills this"
