@@ -72,16 +72,63 @@ jobs:
           rm -rf ~/.buildozer/android/platform/build
           rm -rf ~/.buildozer/android/platform/python-for-android
 
-      - name: Build APK (first pass to download Kivy)
+      - name: Build APK (first pass)
+        id: first_build
         run: |
-          yes | buildozer android debug || true
+          set +e
+          yes | buildozer android debug 2>&1 | tee first-build.log
+          BUILD_STATUS=${PIPESTATUS[1]}
+          set -e
 
-      - name: Patch weakproxy.pyx to remove long
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            if ! grep -q "undeclared name not builtin: long" first-build.log; then
+              echo "Build failed for an unexpected reason."
+              exit "$BUILD_STATUS"
+            fi
+
+            echo "needs_patch=true" >> "$GITHUB_OUTPUT"
+            echo "Expected weakproxy long error detected."
+          else
+            echo "needs_patch=false" >> "$GITHUB_OUTPUT"
+            echo "First build succeeded."
+          fi
+
+      - name: Patch weakproxy.pyx
+        if: steps.first_build.outputs.needs_patch == 'true'
         run: |
-          find .buildozer -name "weakproxy.pyx" -exec sed -i '/def __long__/,+1d' {} \;
-          echo "Patched weakproxy.pyx"
+          python - <<'PY'
+          from pathlib import Path
+
+          files = list(Path(".buildozer").rglob("weakproxy.pyx"))
+
+          if not files:
+              raise SystemExit("ERROR: weakproxy.pyx was not found")
+
+          patched = 0
+
+          for path in files:
+              text = path.read_text(encoding="utf-8")
+              old = "return long(self.__ref__())"
+              new = "return int(self.__ref__())"
+
+              if old in text:
+                  path.write_text(
+                      text.replace(old, new),
+                      encoding="utf-8"
+                  )
+                  patched += 1
+                  print(f"Patched: {path}")
+
+          if patched == 0:
+              raise SystemExit(
+                  "ERROR: weakproxy.pyx found, but expected code was not found"
+              )
+
+          print(f"Successfully patched {patched} file(s)")
+          PY
 
       - name: Build APK (second pass after patch)
+        if: steps.first_build.outputs.needs_patch == 'true'
         run: |
           yes | buildozer android debug
 
