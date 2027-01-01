@@ -5,7 +5,7 @@ package.domain = org.fieldvisit
 source.dir = .
 source.include_exts = py,png,jpg,jpeg,kv,atlas,ttf
 version = 1.0
-requirements = python3,https://github.com/kivy/kivy/archive/5a1b27d7d3bdee6cedb55440bfae9c4e66fb3c68.zip,plyer,openpyxl,android
+requirements = python3,kivy==2.3.1,plyer,openpyxl,android
 orientation = portrait
 fullscreen = 0
 
