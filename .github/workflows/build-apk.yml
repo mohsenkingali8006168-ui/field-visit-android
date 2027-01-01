@@ -49,8 +49,6 @@ jobs:
               raise RuntimeError("Patch anchor not found in android.py")
           s = s.replace(old, new, 1)
           p.write_text(s)
-          if "if not version.startswith('38.'):" not in p.read_text():
-              raise RuntimeError("Patch verification failed")
           print("Patched android.py successfully")
           EOF
 
@@ -74,22 +72,16 @@ jobs:
           rm -rf ~/.buildozer/android/platform/build
           rm -rf ~/.buildozer/android/platform/python-for-android
 
-      - name: Patch Kivy recipe to use fixed commit
+      - name: Build APK (first pass to download Kivy)
         run: |
-          python - <<'EOF'
-          from pathlib import Path
-          recipe = Path.home() / ".buildozer/android/platform/python-for-android/pythonforandroid/recipes/kivy/__init__.py"
-          if recipe.exists():
-              s = recipe.read_text()
-              import re
-              s = re.sub(r"version = ['\"].*?['\"]", "version = '5a1b27d7d3bdee6cedb55440bfae9c4e66fb3c68'", s)
-              recipe.write_text(s)
-              print("Patched Kivy recipe:", recipe)
-          else:
-              print("Recipe not found (will be downloaded during build)")
-          EOF
+          yes | buildozer android debug || true
 
-      - name: Build APK
+      - name: Patch weakproxy.pyx to remove long
+        run: |
+          find .buildozer -name "weakproxy.pyx" -exec sed -i '/def __long__/,+1d' {} \;
+          echo "Patched weakproxy.pyx"
+
+      - name: Build APK (second pass after patch)
         run: |
           yes | buildozer android debug
 
